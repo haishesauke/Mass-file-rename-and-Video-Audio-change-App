@@ -1,0 +1,24 @@
+# Stage 1: Build the Vite app
+FROM node:18 AS build
+
+WORKDIR /app
+
+# Install dependencies
+COPY package*.json ./
+RUN npm install
+
+# Copy source files and build
+COPY . .
+RUN npm run build
+
+# Stage 2: Serve built files with Nginx
+FROM nginx:alpine
+
+# Copy build output to nginx
+COPY --from=build /app/dist /usr/share/nginx/html
+
+# Expose port
+EXPOSE 80
+
+# Run nginx
+CMD ["nginx", "-g", "daemon off;"]
